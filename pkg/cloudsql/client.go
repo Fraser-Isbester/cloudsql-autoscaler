@@ -53,6 +53,9 @@ func (c *Client) GetInstance(ctx context.Context, instanceName string) (*config.
 	var lastScaledTime time.Time
 	// Note: This would need to be determined from operation history
 
+	// Some instances (e.g. replicas) come back without a backupConfiguration block.
+	backup := instance.Settings.BackupConfiguration
+
 	info := &config.InstanceInfo{
 		Name:             instance.Name,
 		Project:          c.projectID,
@@ -63,7 +66,7 @@ func (c *Client) GetInstance(ctx context.Context, instanceName string) (*config.
 		LastScaledTime:   lastScaledTime,
 		CurrentCPU:       machineType.CPU,
 		CurrentMemoryGB:  machineType.MemoryGB,
-		BackupEnabled:    instance.Settings.BackupConfiguration.Enabled,
+		BackupEnabled:    backup != nil && backup.Enabled,
 		HighAvailability: instance.Settings.AvailabilityType == "REGIONAL",
 		Region:           instance.Region,
 	}
