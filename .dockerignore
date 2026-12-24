@@ -44,3 +44,6 @@ Thumbs.db
 # Ignore temporary Go files
 *.test
 *.prof
+
+# Ignore the website
+site/

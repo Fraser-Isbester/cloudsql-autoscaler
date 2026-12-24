@@ -1,4 +1,4 @@
-.PHONY: build clean test fmt vet vuln install help docker-build docker-push docker-run deploy-k8s undeploy-k8s
+.PHONY: site-docs build clean test fmt vet vuln install help docker-build docker-push docker-run deploy-k8s undeploy-k8s
 .DEFAULT_GOAL := help
 
 # Build variables
@@ -101,3 +101,8 @@ k8s-port-forward:
 ## Run linter
 lint:
 	golangci-lint run
+
+## Rewrite the generated parts of the website (needs Node; make test checks them)
+site-docs: build
+	go test ./cmd/$(BINARY_NAME) -count=1 -update-site
+	cd site && npm ci && npm run cli

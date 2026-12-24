@@ -30,3 +30,10 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# Website
+node_modules/
+/site/dist/
+/site/.astro/
+/site/.wrangler/
+/cloudsql-autoscaler

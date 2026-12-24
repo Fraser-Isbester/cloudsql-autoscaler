@@ -28,6 +28,12 @@ func NewProjectAnalyzer(ctx context.Context, cfg *config.Config) (*ProjectAnalyz
 	}, nil
 }
 
+// NewProjectAnalyzerFromClients wires a project-wide analyzer from
+// already-constructed clients, so other packages' tests can use fake backends.
+func NewProjectAnalyzerFromClients(cfg *config.Config, sqlClient *cloudsql.Client, metricsClient *cloudsql.MetricsClient) *ProjectAnalyzer {
+	return &ProjectAnalyzer{Analyzer: newAnalyzer(cfg, sqlClient, metricsClient)}
+}
+
 // AnalyzeAllInstances analyzes all Cloud SQL instances in the project
 func (p *ProjectAnalyzer) AnalyzeAllInstances(ctx context.Context) (*ProjectAnalysisResult, error) {
 	fmt.Println("Listing all Cloud SQL instances in the project...")

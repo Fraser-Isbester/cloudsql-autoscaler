@@ -80,6 +80,12 @@ func (f *Monitoring) SetSeries(metricType string, points []Point) {
 	f.series[metricType] = points
 }
 
+// SetInstanceSeries sets the samples returned for a metric type of one instance.
+// They win over SetSeries for that instance.
+func (f *Monitoring) SetInstanceSeries(instance, metricType string, points []Point) {
+	f.SetSeries(instance+" "+metricType, points)
+}
+
 // FailMetric makes queries for metricType fail with code.
 func (f *Monitoring) FailMetric(metricType string, code codes.Code) {
 	f.mu.Lock()
@@ -94,7 +100,10 @@ func (f *Monitoring) Requests() []*monitoringpb.ListTimeSeriesRequest {
 	return append([]*monitoringpb.ListTimeSeriesRequest(nil), f.requests...)
 }
 
-var metricTypeRe = regexp.MustCompile(`metric\.type="([^"]+)"`)
+var (
+	metricTypeRe = regexp.MustCompile(`metric\.type="([^"]+)"`)
+	databaseIDRe = regexp.MustCompile(`database_id="[^":]+:([^"]+)"`)
+)
 
 // ListTimeSeries implements monitoringpb.MetricServiceServer.
 func (f *Monitoring) ListTimeSeries(_ context.Context, req *monitoringpb.ListTimeSeriesRequest) (*monitoringpb.ListTimeSeriesResponse, error) {
@@ -110,6 +119,11 @@ func (f *Monitoring) ListTimeSeries(_ context.Context, req *monitoringpb.ListTim
 		return nil, status.Error(code, "fake failure")
 	}
 	pts := f.series[m[1]]
+	if db := databaseIDRe.FindStringSubmatch(req.GetFilter()); db != nil {
+		if own, ok := f.series[db[1]+" "+m[1]]; ok {
+			pts = own
+		}
+	}
 	if len(pts) == 0 {
 		return &monitoringpb.ListTimeSeriesResponse{}, nil
 	}

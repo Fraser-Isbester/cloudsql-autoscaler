@@ -1,0 +1,16 @@
+{
+  "name": "cloudsql-autoscaler-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && labs-links cloudsql-autoscaler",
+    "cli": "labs-cli-docs ../cloudsql-autoscaler src/content/docs/cli.md"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.4",
+    "astro": "^7.5.3",
+    "labs": "git+https://github.com/Fraser-Isbester/labs.git#b4a2235de31cca2eb96b548cf47fe414984e8c42",
+    "wrangler": "^4.177.0"
+  }
+}
