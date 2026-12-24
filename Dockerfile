@@ -1,6 +1,6 @@
 # Multi-stage Dockerfile for cloudsql-autoscaler
 # Stage 1: Build environment
-FROM golang:1.26.12-alpine AS builder
+FROM --platform=$BUILDPLATFORM golang:1.26.12-alpine AS builder
 
 # Set working directory
 WORKDIR /app
@@ -16,8 +16,10 @@ RUN go mod download
 COPY . .
 
 # Build the application with optimizations
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build \
-    -ldflags='-w -s -extldflags "-static"' \
+ARG TARGETOS TARGETARCH
+ARG VERSION=
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build \
+    -ldflags="-w -s -X main.version=$VERSION" \
     -a -installsuffix cgo \
     -o cloudsql-autoscaler \
     ./cmd/cloudsql-autoscaler

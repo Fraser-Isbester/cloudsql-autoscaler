@@ -118,8 +118,11 @@ var _ = Describe("Website", func() {
 	It("has the current --help", func() {
 		page, err := os.ReadFile(siteDir + "content/docs/cli.md")
 		Expect(err).NotTo(HaveOccurred())
-		// Cobra adds the help flag when it runs; the spec does not run the command.
+		// Cobra adds these flags when it runs; the spec does not run the command.
+		DeferCleanup(func(prev string) { rootCmd.Version = prev }, rootCmd.Version)
+		rootCmd.Version = "test"
 		rootCmd.InitDefaultHelpFlag()
+		rootCmd.InitDefaultVersionFlag()
 		help := regexp.MustCompile(`(?m)[ \t]+$`).ReplaceAllString(rootCmd.Long+"\n\n"+rootCmd.UsageString(), "")
 		Expect(string(page)).To(ContainSubstring(strings.TrimSpace(help)), "cli.md is out of date: run make site-docs")
 	})

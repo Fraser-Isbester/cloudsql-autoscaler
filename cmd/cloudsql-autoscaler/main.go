@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"runtime/debug"
 	"strings"
 	"time"
 
@@ -15,6 +16,9 @@ import (
 	"github.com/fraser-isbester/cloudsql-autoscaler/pkg/config"
 	"github.com/fraser-isbester/cloudsql-autoscaler/pkg/daemon"
 )
+
+// version is set by release builds.
+var version string
 
 var (
 	projectID string
@@ -56,7 +60,19 @@ func init() {
 	rootCmd.Flags().BoolVar(&enableMetrics, "metrics", true, "Enable Prometheus metrics endpoint")
 }
 
+// buildVersion falls back to what `go install` recorded.
+func buildVersion() string {
+	if version != "" {
+		return version
+	}
+	if info, ok := debug.ReadBuildInfo(); ok {
+		return info.Main.Version
+	}
+	return "unknown"
+}
+
 func main() {
+	rootCmd.Version = buildVersion()
 	if err := rootCmd.Execute(); err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)

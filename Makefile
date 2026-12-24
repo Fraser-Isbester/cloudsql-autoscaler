@@ -104,5 +104,5 @@ lint:
 
 ## Rewrite the generated parts of the website (needs Node; make test checks them)
 site-docs: build
-	go test ./cmd/$(BINARY_NAME) -count=1 -update-site
 	cd site && npm ci && npm run cli
+	go test ./cmd/$(BINARY_NAME) -count=1 -update-site

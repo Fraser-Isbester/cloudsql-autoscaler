@@ -37,3 +37,4 @@ node_modules/
 /site/.astro/
 /site/.wrangler/
 /cloudsql-autoscaler
+/dist/
