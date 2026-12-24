@@ -3,6 +3,7 @@ package analyzer
 import (
 	"context"
 	"fmt"
+	"os"
 	"sort"
 
 	sqladmin "google.golang.org/api/sqladmin/v1"
@@ -36,7 +37,7 @@ func NewProjectAnalyzerFromClients(cfg *config.Config, sqlClient *cloudsql.Clien
 
 // AnalyzeAllInstances analyzes all Cloud SQL instances in the project
 func (p *ProjectAnalyzer) AnalyzeAllInstances(ctx context.Context) (*ProjectAnalysisResult, error) {
-	fmt.Println("Listing all Cloud SQL instances in the project...")
+	fmt.Fprintln(os.Stderr, "Listing all Cloud SQL instances in the project...")
 
 	// First, count every instance, unsupported ones included, across all pages.
 	totalCount := 0
@@ -61,18 +62,18 @@ func (p *ProjectAnalyzer) AnalyzeAllInstances(ctx context.Context) (*ProjectAnal
 		}, nil
 	}
 
-	fmt.Printf("Found %d instances (%d processable). Analyzing each instance...\n\n", totalCount, len(instances))
+	fmt.Fprintf(os.Stderr, "Found %d instances (%d processable). Analyzing each instance...\n\n", totalCount, len(instances))
 
 	results := make([]*AnalysisResult, 0, len(instances))
 	for _, instance := range instances {
-		fmt.Printf("Analyzing instance: %s\n", instance.Name)
+		fmt.Fprintf(os.Stderr, "Analyzing instance: %s\n", instance.Name)
 		result, err := p.AnalyzeInstance(ctx, instance.Name)
 		if err != nil {
-			fmt.Printf("  Error analyzing instance %s: %v\n", instance.Name, err)
+			fmt.Fprintf(os.Stderr, "  Error analyzing instance %s: %v\n", instance.Name, err)
 			continue
 		}
 		results = append(results, result)
-		fmt.Println()
+		fmt.Fprintln(os.Stderr)
 	}
 
 	return &ProjectAnalysisResult{
@@ -245,11 +246,11 @@ func (a *Analyzer) ApplyScaling(ctx context.Context, instanceName string, decisi
 		return err
 	}
 
-	fmt.Printf("Scaling instance %s from %s to %s...\n",
+	fmt.Fprintf(os.Stderr, "Scaling instance %s from %s to %s...\n",
 		instanceName, decision.CurrentType, decision.RecommendedType)
 
 	if a.config.DryRun {
-		fmt.Println("DRY RUN: No changes will be made")
+		fmt.Fprintln(os.Stderr, "DRY RUN: No changes will be made")
 		return nil
 	}
 
@@ -258,6 +259,6 @@ func (a *Analyzer) ApplyScaling(ctx context.Context, instanceName string, decisi
 		return fmt.Errorf("failed to update machine type: %w", err)
 	}
 
-	fmt.Printf("Successfully scaled instance %s to %s\n", instanceName, decision.RecommendedType)
+	fmt.Fprintf(os.Stderr, "Successfully scaled instance %s to %s\n", instanceName, decision.RecommendedType)
 	return nil
 }
