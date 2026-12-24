@@ -3,6 +3,7 @@ package cloudsql
 import (
 	"context"
 	"fmt"
+	"os"
 	"time"
 
 	"google.golang.org/api/option"
@@ -97,7 +98,7 @@ func (c *Client) ListInstances(ctx context.Context) ([]*config.InstanceInfo, err
 		info, err := c.GetInstance(ctx, instance.Name)
 		if err != nil {
 			// Log error but continue with other instances
-			fmt.Printf("Warning: failed to get details for instance %s: %v\n", instance.Name, err)
+			fmt.Fprintf(os.Stderr, "Warning: failed to get details for instance %s: %v\n", instance.Name, err)
 			continue
 		}
 		instances = append(instances, info)

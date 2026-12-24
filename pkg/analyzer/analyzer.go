@@ -3,6 +3,7 @@ package analyzer
 import (
 	"context"
 	"fmt"
+	"os"
 	"time"
 
 	"github.com/fraser-isbester/cloudsql-autoscaler/pkg/cloudsql"
@@ -57,7 +58,7 @@ func (a *Analyzer) GetInstance(ctx context.Context, instanceName string) (*confi
 // AnalyzeInstance performs a complete analysis of a Cloud SQL instance
 func (a *Analyzer) AnalyzeInstance(ctx context.Context, instanceName string) (*AnalysisResult, error) {
 	// Get instance information
-	fmt.Printf("Fetching instance information for %s...\n", instanceName)
+	fmt.Fprintf(os.Stderr, "Fetching instance information for %s...\n", instanceName)
 	instance, err := a.sqlClient.GetInstance(ctx, instanceName)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get instance info: %w", err)
@@ -67,7 +68,7 @@ func (a *Analyzer) AnalyzeInstance(ctx context.Context, instanceName string) (*A
 	instance.LastScaledTime, _ = a.sqlClient.GetLastScalingTime(ctx, instanceName)
 
 	// Fetch metrics
-	fmt.Printf("Collecting metrics for the last %v...\n", a.config.MetricsPeriod)
+	fmt.Fprintf(os.Stderr, "Collecting metrics for the last %v...\n", a.config.MetricsPeriod)
 	metrics, err := a.metricsClient.GetInstanceMetrics(ctx, instanceName, a.config)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get metrics: %w", err)
@@ -77,7 +78,7 @@ func (a *Analyzer) AnalyzeInstance(ctx context.Context, instanceName string) (*A
 	summary := cloudsql.CalculateMetricsSummary(metrics)
 
 	// Analyze scaling requirements
-	fmt.Println("Analyzing scaling requirements...")
+	fmt.Fprintln(os.Stderr, "Analyzing scaling requirements...")
 	decision, err := a.rulesEngine.AnalyzeInstance(instance, summary)
 	if err != nil {
 		return nil, fmt.Errorf("failed to analyze instance: %w", err)

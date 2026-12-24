@@ -31,11 +31,11 @@ An instance that cannot be read is left out when looking at the whole project. W
 
 ## JSON
 
-`--output json` ends with one JSON document. Progress messages come before it on standard output, so
-cut them off before parsing:
+`--output json` prints one JSON document on standard output. Progress messages and warnings go to
+standard error, so the output can be piped straight into a parser:
 
 ```sh
-cloudsql-autoscaler --project my-project --output json | sed -n '/^{/,$p' | jq .
+cloudsql-autoscaler --project my-project --output json | jq .
 ```
 
 The document describes the run:
