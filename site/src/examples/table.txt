@@ -1,6 +1,0 @@
-| Instance | Current Type          | Resources      | Action     | Recommended           | Status  | Warning           | 
-|----------|-----------------------|----------------|------------|-----------------------|---------|-------------------|-
-| orders   | db-perf-optimized-N-4 | 4 CPU, 32.0 GB | SCALE_UP   | db-perf-optimized-N-8 | DRY-RUN |                   | 
-| sessions | db-perf-optimized-N-8 | 8 CPU, 64.0 GB | SCALE_DOWN | db-perf-optimized-N-4 | DRY-RUN |                   | 
-| billing  | db-custom-8-32768     | 8 CPU, 32.0 GB | SCALE_DOWN | db-custom-6-21760     | DRY-RUN | Downtime expected | 
-| search   | db-perf-optimized-N-8 | 8 CPU, 64.0 GB | NONE       |                       | OK      |                   | 

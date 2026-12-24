@@ -38,68 +38,33 @@ cut them off before parsing:
 cloudsql-autoscaler --project my-project --output json | sed -n '/^{/,$p' | jq .
 ```
 
-<!-- generated: json -->
+The document describes the run:
 
-```json
-{
-  "project_id": "acme-prod",
-  "total_instances": 4,
-  "analyzed_instances": 4,
-  "scaling_results": [
-    {
-      "instance": "orders",
-      "current_type": "db-perf-optimized-N-4",
-      "current_cpu": 4,
-      "current_memory_gb": 32,
-      "recommended_type": "db-perf-optimized-N-8",
-      "action": "scale_up",
-      "reason": "High resource utilization detected (CPU P95: 91.4%, Memory P95: 68.3%)",
-      "applied": false,
-      "timestamp": "2026-12-24T09:00:00Z"
-    },
-    {
-      "instance": "sessions",
-      "current_type": "db-perf-optimized-N-8",
-      "current_cpu": 8,
-      "current_memory_gb": 64,
-      "recommended_type": "db-perf-optimized-N-4",
-      "action": "scale_down",
-      "reason": "Low resource utilization detected (CPU P95: 12.1%, Memory P95: 27.4%)",
-      "applied": false,
-      "timestamp": "2026-12-24T09:00:00Z"
-    },
-    {
-      "instance": "billing",
-      "current_type": "db-custom-8-32768",
-      "current_cpu": 8,
-      "current_memory_gb": 32,
-      "recommended_type": "db-custom-6-21760",
-      "action": "scale_down",
-      "reason": "Low resource utilization detected (CPU P95: 18.7%, Memory P95: 31.2%)",
-      "downtime_warning": "Enterprise edition requires downtime for all scaling operations",
-      "applied": false,
-      "timestamp": "2026-12-24T09:00:00Z"
-    },
-    {
-      "instance": "search",
-      "current_type": "db-perf-optimized-N-8",
-      "current_cpu": 8,
-      "current_memory_gb": 64,
-      "action": "no_action",
-      "reason": "Current utilization is within target range (CPU: 62.2%, Memory: 58.8%)",
-      "applied": false,
-      "timestamp": "2026-12-24T09:00:00Z"
-    }
-  ],
-  "profile": "default",
-  "dry_run": true,
-  "timestamp": "2026-12-24T09:00:00Z"
-}
-```
+| Field | Meaning |
+| --- | --- |
+| `project_id` | The project |
+| `total_instances` | Instances in the project, or the number named with `--instance` |
+| `analyzed_instances` | Instances that could be read |
+| `scaling_results` | One entry for each instance, described below |
+| `profile` | The scaling profile |
+| `dry_run` | Whether this was a dry run |
+| `timestamp` | When the run ended |
 
-<!-- end generated -->
+Each entry in `scaling_results`:
 
-`error` is there when something failed. `applied` is true only after a finished change.
+| Field | Meaning |
+| --- | --- |
+| `instance` | Name of the instance |
+| `current_type` | Its machine type before the run |
+| `current_cpu` | vCPUs of that type |
+| `current_memory_gb` | Memory of that type, in GB |
+| `recommended_type` | The type to move to. Left out if there is none |
+| `action` | `scale_up`, `scale_down`, `no_action` or `error` |
+| `reason` | Why, with the P95 values where they decided it |
+| `downtime_warning` | Why downtime is expected. Left out if it is not |
+| `applied` | `true` only after a finished change |
+| `error` | What failed. Left out if nothing did |
+| `timestamp` | When this instance was handled |
 
 <!-- Generated from --help by labs-cli-docs. Do not edit below. -->
 

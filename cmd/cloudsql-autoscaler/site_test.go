@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"reflect"
 	"regexp"
 	"slices"
 	"strings"
@@ -23,22 +24,11 @@ import (
 	"github.com/fraser-isbester/cloudsql-autoscaler/pkg/daemon"
 )
 
-// The website shows what the tool really prints and the tables it really uses.
+// The website's reference tables come from the code.
 // These specs fail when the site is out of date; `make site-docs` rewrites it.
 var updateSite = flag.Bool("update-site", false, "rewrite the generated parts of site/")
 
 const siteDir = "../../site/src/"
-
-// expectSite compares a whole generated file.
-func expectSite(path, want string) {
-	GinkgoHelper()
-	if *updateSite {
-		Expect(os.WriteFile(siteDir+path, []byte(want), 0o644)).To(Succeed())
-	}
-	got, err := os.ReadFile(siteDir + path)
-	Expect(err).NotTo(HaveOccurred())
-	Expect(string(got)).To(Equal(want), "site/src/%s is out of date: run make site-docs", path)
-}
 
 // expectSiteBlock compares the part of a page between its generated markers.
 func expectSiteBlock(page, name, want string) {
@@ -50,7 +40,12 @@ func expectSiteBlock(page, name, want string) {
 	Expect(ok).To(BeTrue(), "%s has no %q marker", page, name)
 	_, tail, ok := strings.Cut(rest, end)
 	Expect(ok).To(BeTrue(), "%s: %q is not closed", page, name)
-	expectSite(page, head+begin+"\n"+want+"\n"+end+tail)
+	updated := head + begin + "\n" + want + "\n" + end + tail
+	if *updateSite {
+		Expect(os.WriteFile(siteDir+page, []byte(updated), 0o644)).To(Succeed())
+		return
+	}
+	Expect(string(raw)).To(Equal(updated), "site/src/%s is out of date: run make site-docs", page)
 }
 
 func captureStdout(run func()) string {
@@ -71,8 +66,8 @@ func captureStdout(run func()) string {
 	return <-out
 }
 
-// exampleFleet is the project the site's examples analyze.
-func exampleFleet(cfg *config.Config) *analyzer.ProjectAnalyzer {
+// fakeFleet is a project to run a cycle on. Nothing about it may appear on the site.
+func fakeFleet(cfg *config.Config) *analyzer.ProjectAnalyzer {
 	GinkgoHelper()
 	ctx := context.Background()
 	sql := fakegcp.NewSQLAdmin()
@@ -109,23 +104,15 @@ func exampleFleet(cfg *config.Config) *analyzer.ProjectAnalyzer {
 }
 
 var _ = Describe("Website", func() {
-	exampleRun := func(format string) string {
-		GinkgoHelper()
-		DeferCleanup(func(p, o string) { projectID, output = p, o }, projectID, output)
-		projectID, output = "acme-prod", format
-		pa := exampleFleet(configFromFlags())
-		return captureStdout(func() { Expect(analyzeAllInstances(context.Background(), pa)).To(Succeed()) })
-	}
-
-	It("shows the table a dry run prints", func() {
-		out := exampleRun("table")
-		expectSite("examples/table.txt", out[strings.Index(out, "| Instance"):])
-	})
-
-	It("shows the JSON a dry run prints", func() {
-		out := exampleRun("json")
-		out = regexp.MustCompile(`"timestamp": "[^"]+"`).ReplaceAllString(out[strings.Index(out, "{\n"):], `"timestamp": "2026-12-24T09:00:00Z"`)
-		expectSiteBlock("content/docs/cli.md", "json", "```json\n"+strings.TrimSpace(out)+"\n```\n")
+	It("documents every JSON field", func() {
+		page, err := os.ReadFile(siteDir + "content/docs/cli.md")
+		Expect(err).NotTo(HaveOccurred())
+		for _, t := range []reflect.Type{reflect.TypeFor[OutputSummary](), reflect.TypeFor[OutputResult]()} {
+			for f := range t.Fields() {
+				name, _, _ := strings.Cut(f.Tag.Get("json"), ",")
+				Expect(string(page)).To(ContainSubstring("| `"+name+"` |"), "cli.md does not describe %s.%s", t.Name(), f.Name)
+			}
+		}
 	})
 
 	It("has the current --help", func() {
@@ -181,10 +168,10 @@ var _ = Describe("Website", func() {
 
 	It("lists the metrics a cycle exports", func() {
 		cfg := config.DefaultConfig()
-		cfg.ProjectID = "acme-prod"
+		cfg.ProjectID = "test-project"
 		daemon.InitMetrics()
 		// billing needs downtime and there is no --force, so this covers a failure too.
-		runner := daemon.NewAutoscalingRunner(exampleFleet(cfg), daemon.NewDaemonConfig(cfg, time.Minute, 8080, true), daemon.NewPrometheusMetricsReporter())
+		runner := daemon.NewAutoscalingRunner(fakeFleet(cfg), daemon.NewDaemonConfig(cfg, time.Minute, 8080, true), daemon.NewPrometheusMetricsReporter())
 		captureStdout(func() { Expect(runner.RunCycle(context.Background())).NotTo(Succeed()) })
 
 		families, err := prometheus.DefaultGatherer.Gather()

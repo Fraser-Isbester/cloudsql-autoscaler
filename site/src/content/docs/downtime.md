@@ -22,12 +22,8 @@ operations cannot be read, it assumes there was no update.
 
 ## Output and `--force`
 
-A dry run marks the instance with `Downtime expected`, and the JSON says why. Without `--force`,
-applying it fails for that instance, carries on with the others and exits with code 1:
-
-```text
-scaling operation would cause downtime: Enterprise edition requires downtime for all scaling operations. Use --force to proceed
-```
+A dry run marks the instance with `Downtime expected`, and the JSON says why. Without `--force`, a
+real run refuses the change for that instance, carries on with the others and exits with code 1.
 
 `--force` applies to every instance in the run. To accept downtime for one database only, name it:
 

@@ -1,10 +1,7 @@
 ---
 import Entry from "labs/theme/Entry.astro";
-// What a dry run really prints, kept up to date by the Go tests.
-import table from "../examples/table.txt?raw";
 
 const install = "go install github.com/fraser-isbester/cloudsql-autoscaler/cmd/cloudsql-autoscaler@latest";
-const lines = table.trimEnd().split("\n");
 ---
 
 <Entry title="Autoscaling for Cloud SQL." install={install}>
@@ -12,16 +9,10 @@ const lines = table.trimEnd().split("\n");
     cloudsql-autoscaler reads recent CPU and memory use from Cloud Monitoring and moves each
     instance one size up or down. It only reports until you pass <code class="flag">--dry-run=false</code>.
   </p>
-  <div slot="picture" class="run" tabindex="0" role="region" aria-label="Output of a dry run">
-    <pre><span class="prompt">$ cloudsql-autoscaler --project acme-prod</span>{"\n\n"}{lines.map((line) => <span class:list={{ change: line.includes("SCALE_") }}>{line + "\n"}</span>)}</pre>
-  </div>
 </Entry>
 
 <style>
-  .run { max-width: 90rem; margin-inline: auto; padding-block: 1rem 2.5rem; overflow-x: auto; }
-  /* The table is about 120 characters wide: fill the field, and scroll once that gets too small. */
-  pre { margin: 0; width: max-content; font: clamp(0.75rem, 1.25vw, 1.15rem) / 2 var(--mono); color: #d9c39a; }
   .flag { white-space: nowrap; }
-  .prompt { color: #fff; }
-  .change { color: #ffd373; }
+  /* No picture until there is a capture from a real project. */
+  :global(.field) { display: none; }
 </style>
