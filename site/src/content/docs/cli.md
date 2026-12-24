@@ -92,4 +92,5 @@ Flags:
       --output string       Output format (table, json) (default "table")
       --profile string      Scaling profile (default, conservative, aggressive) (default "default")
       --project string      GCP project ID (uses ADC default if not specified)
+  -v, --version             version for cloudsql-autoscaler
 ```

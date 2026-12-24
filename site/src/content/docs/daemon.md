@@ -33,9 +33,8 @@ docker run --rm --platform linux/amd64 -p 8080:8080 --user "$(id -u)" \
   --daemon --project my-project
 ```
 
-`--user` lets the process read your credentials file; without it, it runs as user 65532. `latest`
-follows the main branch. To stay on one build, use a tag that names a commit, such as
-`main-4bf1ea0-20261211`.
+`--user` lets the process read your credentials file; without it, it runs as user 65532. To stay
+on one build, use a tag that names a commit, such as `main-4bf1ea0-20261211`.
 
 On Google Cloud, attach a service account instead of mounting a file. For a cluster, see
 [Kubernetes](/labs/cloudsql-autoscaler/kubernetes/).
