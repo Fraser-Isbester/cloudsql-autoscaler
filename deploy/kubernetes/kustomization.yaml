@@ -20,12 +20,6 @@ images:
 - name: ghcr.io/fraser-isbester/cloudsql-autoscaler
   newTag: latest
 
-# Configuration transformers
-configMapGenerator:
-- name: cloudsql-autoscaler-config
-  files:
-  - config.properties
-
 patches:
 # Set GCP project ID via annotation
 - target:
