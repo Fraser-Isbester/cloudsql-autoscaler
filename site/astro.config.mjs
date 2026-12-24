@@ -4,9 +4,9 @@ import { defineConfig } from "astro/config";
 export default defineConfig(
   site("cloudsql-autoscaler", {
     sidebar: [
-      { label: "Use it", items: ["start", "daemon", "kubernetes"] },
-      { label: "Understand it", items: ["decisions", "downtime"] },
-      { label: "Look it up", items: ["cli", "machine-types"] },
+      { label: "Guides", items: ["start", "daemon", "kubernetes"] },
+      { label: "Concepts", items: ["scaling", "downtime"] },
+      { label: "Reference", items: ["cli", "machine-types"] },
     ],
   }),
 );

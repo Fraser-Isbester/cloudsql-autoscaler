@@ -144,7 +144,7 @@ var _ = Describe("Website", func() {
 			c := buildConfigFromProfile(p)
 			fmt.Fprintf(&b, "| `%s` | %.0f%% | %.0f%% | %.0f days |\n", p, c.ScaleUpThreshold*100, c.ScaleDownThreshold*100, c.MetricsPeriod.Hours()/24)
 		}
-		expectSiteBlock("content/docs/decisions.md", "profiles", b.String())
+		expectSiteBlock("content/docs/scaling.md", "profiles", b.String())
 	})
 
 	It("lists the machine types", func() {

@@ -1,6 +1,6 @@
 ---
-title: Run it continuously
-description: Daemon mode, the container image, health checks and metrics.
+title: Daemon mode
+description: Running on an interval, the container image, endpoints and metrics.
 ---
 
 ```sh
@@ -13,7 +13,7 @@ fails, it logs the error and tries again at the next one.
 
 :::caution[Keep the daemon in dry run for now]
 With `--dry-run=false`, the daemon can move an instance several sizes in a row, because it does not
-wait for [new measurements after a change](/labs/cloudsql-autoscaler/decisions/#after-a-change).
+wait for [new measurements after a change](/labs/cloudsql-autoscaler/scaling/#repeated-changes).
 On Enterprise Plus nothing stops it from moving up every 30 minutes, or down every 3 hours, until
 the old measurements have aged out. Use the daemon to watch, and apply changes with single runs.
 :::
@@ -21,7 +21,7 @@ the old measurements have aged out. Use the daemon to watch, and apply changes w
 The daemon always looks at every instance in the project. `--instance` and `--output` have no effect
 on it.
 
-## In a container
+## Container image
 
 Images for `linux/amd64` are on the GitHub Container Registry:
 

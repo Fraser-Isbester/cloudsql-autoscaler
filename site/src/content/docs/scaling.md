@@ -1,16 +1,16 @@
 ---
-title: How it decides
-description: Which numbers are read, when an instance moves, and how far.
+title: Scaling rules
+description: Metrics, thresholds, step size and exceptions.
 ---
 
-## What it reads
+## Metrics used
 
 For each instance, CPU and memory utilization from Cloud Monitoring, averaged over five-minute
 steps. It takes the 95th percentile (P95) of each: the level that use stays under 95% of the time.
 A short spike does not move it. A load that lasts more than 5% of the period, about 3.5 hours in
 three days, does.
 
-## When it moves
+## Thresholds
 
 - **Up** when P95 of CPU *or* memory is above the upper threshold.
 - **Down** when P95 of CPU *and* memory is below the lower threshold.
@@ -30,9 +30,9 @@ three days, does.
 
 An unknown profile name is treated as `default`.
 
-## When it holds instead
+## Exceptions
 
-**It would bounce.** Before moving down, it works out what the same load would be on the smaller
+**The smaller size would be too small.** Before moving down, it works out what the same load would be on the smaller
 size. If that is above the upper threshold, it stays. Most sizes halve, so with the default profile
 an instance usually has to be below 40%, not 50%, to move down.
 
@@ -42,12 +42,12 @@ ten samples of memory, it will not move down, because missing data does not mean
 **There is no next size.** The instance is already the largest or smallest of
 [its family](/labs/cloudsql-autoscaler/machine-types/).
 
-## How far it moves
+## Step size
 
 One size within the same family. It never switches families or editions.
 [Custom sizes](/labs/cloudsql-autoscaler/machine-types/#custom-sizes) are calculated.
 
-## After a change
+## Repeated changes
 
 :::caution
 Utilization is a share of the machine's size, and the lookback period does not restart when the size

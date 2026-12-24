@@ -1,10 +1,10 @@
 ---
 title: Get started
-description: Install cloudsql-autoscaler, see what it would change, then let it.
+description: Install cloudsql-autoscaler, run it and apply a change.
 ---
 
-cloudsql-autoscaler looks at every Cloud SQL instance in a Google Cloud project and says which
-should be one size larger or smaller. With your permission it makes the change.
+cloudsql-autoscaler looks at every Cloud SQL instance in a Google Cloud project and reports
+which should be one size larger or smaller. It can also make the change.
 
 ## Install
 
@@ -14,9 +14,9 @@ With Go 1.26 or newer:
 go install github.com/fraser-isbester/cloudsql-autoscaler/cmd/cloudsql-autoscaler@latest
 ```
 
-Or use the [container image](/labs/cloudsql-autoscaler/daemon/#in-a-container).
+Or use the [container image](/labs/cloudsql-autoscaler/daemon/#container-image).
 
-## Give it access
+## Permissions
 
 It uses [Application Default Credentials](https://docs.cloud.google.com/docs/authentication/application-default-credentials).
 On your own machine:
@@ -35,7 +35,7 @@ The account needs these roles on the project:
 
 The project also needs the Cloud SQL Admin and Cloud Monitoring APIs turned on.
 
-## See what it would do
+## Dry run
 
 ```sh
 cloudsql-autoscaler --project my-project
@@ -48,10 +48,10 @@ size it would move to. To look at only some instances, name them:
 cloudsql-autoscaler --project my-project --instance orders --instance billing
 ```
 
-[How it decides](/labs/cloudsql-autoscaler/decisions/) explains the answer. `--output json` includes
+[Scaling rules](/labs/cloudsql-autoscaler/scaling/) explains the result. `--output json` includes
 the reason for each instance.
 
-## Make the changes
+## Apply changes
 
 ```sh
 cloudsql-autoscaler --project my-project --instance orders --dry-run=false
@@ -62,4 +62,4 @@ It resizes one instance at a time and waits for each to finish. A change that wo
 
 Each run moves an instance by one size at most. Wait for the lookback period, three days by
 default, before you apply again to the same instance:
-[the numbers from before the change still count](/labs/cloudsql-autoscaler/decisions/#after-a-change).
+[the numbers from before the change still count](/labs/cloudsql-autoscaler/scaling/#repeated-changes).

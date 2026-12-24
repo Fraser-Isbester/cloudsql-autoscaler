@@ -20,7 +20,7 @@ drop for a moment, so clients should reconnect.
 operations. Changing a flag counts, so the tool may be more careful than it has to be. If the
 operations cannot be read, it assumes there was no update.
 
-## What you see
+## Output and `--force`
 
 A dry run marks the instance with `Downtime expected`, and the JSON says why. Without `--force`,
 applying it fails for that instance, carries on with the others and exits with code 1:

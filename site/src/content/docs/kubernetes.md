@@ -8,7 +8,7 @@ The repository has manifests for one replica of the daemon on a
 [Workload Identity](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-identity).
 The image is built for amd64 nodes.
 
-## Create the service account
+## Service account
 
 ```sh
 export PROJECT_ID=my-project
@@ -33,7 +33,7 @@ The viewer role is enough for a dry run. To let it make changes, grant `roles/cl
 :::caution
 The ConfigMap in the repository turns dry run **off**. The second `sed` below turns it on. Leave it
 on until you have read about
-[repeated changes](/labs/cloudsql-autoscaler/decisions/#after-a-change).
+[repeated changes](/labs/cloudsql-autoscaler/scaling/#repeated-changes).
 :::
 
 ```sh
@@ -52,7 +52,7 @@ done
 `kubectl` reports an error for that object only, and the rest works. The pods also carry the usual
 `prometheus.io` scrape annotations.
 
-## Check it
+## Logs
 
 ```sh
 kubectl logs -n cloudsql-autoscaler deployment/cloudsql-autoscaler -f
@@ -80,7 +80,7 @@ kubectl rollout restart -n cloudsql-autoscaler deployment/cloudsql-autoscaler
 Any other flag, such as `--force`, goes in the `args` of `deployment.yaml`. If you change the port,
 change `containerPort` there too.
 
-## Another project
+## Use another project
 
 The daemon looks at the project that the cluster is in. For a different one, name it on the pod, and
 grant the roles above there:
@@ -92,7 +92,7 @@ kubectl patch deployment cloudsql-autoscaler -n cloudsql-autoscaler --type merge
 
 One daemon covers one project.
 
-## Remove it
+## Uninstall
 
 ```sh
 kubectl delete namespace cloudsql-autoscaler

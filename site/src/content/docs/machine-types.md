@@ -1,6 +1,6 @@
 ---
 title: Machine types
-description: The sizes it knows, and how custom sizes step.
+description: Supported sizes, and how custom sizes are calculated.
 ---
 
 An instance moves to the next or previous size in its row. An instance on a type that is not here is

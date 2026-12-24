@@ -7,7 +7,7 @@ const install = "go install github.com/fraser-isbester/cloudsql-autoscaler/cmd/c
 const lines = table.trimEnd().split("\n");
 ---
 
-<Entry title="Give each Cloud SQL instance the size it needs." install={install}>
+<Entry title="Autoscaling for Cloud SQL." install={install}>
   <p>
     cloudsql-autoscaler reads recent CPU and memory use from Cloud Monitoring and moves each
     instance one size up or down. It only reports until you pass <code class="flag">--dry-run=false</code>.
