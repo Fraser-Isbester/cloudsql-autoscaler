@@ -1,0 +1,18 @@
+---
+// No picture: the output describes someone's databases, and there is no real project to show.
+import Entry from "labs/theme/Entry.astro";
+---
+
+<Entry
+  title="Scale Cloud SQL instances with their load."
+  install="go install github.com/fraser-isbester/cloudsql-autoscaler/cmd/cloudsql-autoscaler@latest"
+>
+  <p>
+    cloudsql-autoscaler reads recent CPU and memory use from Cloud Monitoring and moves each instance one size up or
+    down. It only reports until you pass <code class="flag">--dry-run=false</code>.
+  </p>
+</Entry>
+
+<style>
+  .flag { white-space: nowrap; }
+</style>

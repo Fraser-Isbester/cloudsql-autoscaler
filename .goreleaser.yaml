@@ -1,0 +1,45 @@
+version: 2
+
+project_name: cloudsql-autoscaler
+
+builds:
+  - main: ./cmd/cloudsql-autoscaler
+    binary: cloudsql-autoscaler
+    env: [CGO_ENABLED=0]
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+
+archives:
+  - formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+
+release:
+  prerelease: auto
+
+# Goes to the tap only when HOMEBREW_TAP_TOKEN is set and the tag is not a prerelease. Otherwise it
+# is only written to dist/.
+homebrew_casks:
+  - name: cloudsql-autoscaler
+    binaries: [cloudsql-autoscaler]
+    homepage: https://fraser.isbester.com/labs/cloudsql-autoscaler/
+    description: Scale Google Cloud SQL instances with their load
+    skip_upload: '{{ if and .Env.HOMEBREW_TAP_TOKEN (not .Prerelease) }}false{{ else }}true{{ end }}'
+    repository:
+      owner: Fraser-Isbester
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    # The binary is not notarized, so macOS would refuse to open it.
+    hooks:
+      post:
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/cloudsql-autoscaler"]
+          end
+
+checksum:
+  name_template: checksums.txt
