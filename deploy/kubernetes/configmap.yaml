@@ -10,7 +10,7 @@ data:
   # Default configuration values
   profile: "default"
   interval: "30m"
-  dry-run: "false"
+  dry-run: "true"
   http-port: "8080"
   metrics: "true"
   
