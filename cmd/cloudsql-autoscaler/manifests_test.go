@@ -20,4 +20,24 @@ var _ = Describe("Kubernetes manifests", func() {
 		Expect(yaml.Unmarshal(raw, &cm)).To(Succeed())
 		Expect(cm.Data).To(HaveKeyWithValue("dry-run", "true"))
 	})
+
+	It("name only files that exist in the kustomization", func() {
+		raw, err := os.ReadFile(manifestDir + "kustomization.yaml")
+		Expect(err).NotTo(HaveOccurred())
+		var k struct {
+			Resources          []string `yaml:"resources"`
+			ConfigMapGenerator []struct {
+				Files []string `yaml:"files"`
+			} `yaml:"configMapGenerator"`
+		}
+		Expect(yaml.Unmarshal(raw, &k)).To(Succeed())
+		files := k.Resources
+		for _, g := range k.ConfigMapGenerator {
+			files = append(files, g.Files...)
+		}
+		Expect(files).NotTo(BeEmpty())
+		for _, f := range files {
+			Expect(manifestDir+f).To(BeAnExistingFile(), "kustomization.yaml names %s", f)
+		}
+	})
 })
