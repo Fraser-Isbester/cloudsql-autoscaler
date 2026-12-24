@@ -4,7 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
+	"os"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -15,6 +17,25 @@ import (
 	"github.com/fraser-isbester/cloudsql-autoscaler/pkg/cloudsql"
 	"github.com/fraser-isbester/cloudsql-autoscaler/pkg/config"
 )
+
+// captureOutput returns what run writes to stdout and to stderr.
+func captureOutput(run func()) (stdout, stderr string) {
+	GinkgoHelper()
+	prev := os.Stderr
+	r, w, err := os.Pipe()
+	Expect(err).NotTo(HaveOccurred())
+	os.Stderr = w
+	out := make(chan string)
+	go func() {
+		b, _ := io.ReadAll(r)
+		out <- string(b)
+	}()
+	func() {
+		defer func() { os.Stderr = prev; _ = w.Close() }()
+		stdout = captureStdout(run)
+	}()
+	return stdout, <-out
+}
 
 var _ = Describe("--output json", func() {
 	var cfg *config.Config
@@ -36,16 +57,24 @@ var _ = Describe("--output json", func() {
 	for _, dry := range []bool{true, false} {
 		It(fmt.Sprintf("prints only JSON to stdout for the whole project (dry run %t)", dry), func() {
 			dryRun, cfg.DryRun = dry, dry
-			stdout := captureStdout(func() { _ = analyzeAllInstances(context.Background(), fakeFleet(cfg)) })
+			stdout, stderr := captureOutput(func() { _ = analyzeAllInstances(context.Background(), fakeFleet(cfg)) })
 			expectJSON(stdout)
+			Expect(stderr).To(ContainSubstring("Analyzing instance: orders"))
+			if !dry {
+				Expect(stderr).To(ContainSubstring("Successfully scaled instance orders"))
+			}
 		})
 
 		It(fmt.Sprintf("prints only JSON to stdout for named instances (dry run %t)", dry), func() {
 			dryRun, cfg.DryRun = dry, dry
-			stdout := captureStdout(func() {
+			stdout, stderr := captureOutput(func() {
 				_ = analyzeSpecificInstances(context.Background(), fakeFleet(cfg), []string{"orders", "billing"})
 			})
 			expectJSON(stdout)
+			Expect(stderr).To(ContainSubstring("Fetching instance information for orders"))
+			if !dry {
+				Expect(stderr).To(ContainSubstring("Successfully scaled instance orders"))
+			}
 		})
 	}
 
@@ -70,7 +99,8 @@ var _ = Describe("--output json", func() {
 		pa := analyzer.NewProjectAnalyzerFromClients(cfg, sc, mc)
 		DeferCleanup(pa.Close)
 
-		stdout := captureStdout(func() { _ = analyzeAllInstances(ctx, pa) })
+		stdout, stderr := captureOutput(func() { _ = analyzeAllInstances(ctx, pa) })
 		expectJSON(stdout)
+		Expect(stderr).To(ContainSubstring("Warning: failed to get details for instance db2"))
 	})
 })
