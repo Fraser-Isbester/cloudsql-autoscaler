@@ -85,7 +85,18 @@ kubectl port-forward -n cloudsql-autoscaler svc/cloudsql-autoscaler 8080:8080
 curl http://localhost:8080/health
 ```
 
-### 5. Monitor with Prometheus (Optional)
+### 5. Turn Off Dry Run
+
+`configmap.yaml` ships with `dry-run: "true"`, so the daemon only logs what it would change.
+After you have checked its recommendations in the logs, turn dry run off and restart the pod:
+
+```bash
+sed -i 's/dry-run: "true"/dry-run: "false"/' configmap.yaml
+kubectl apply -f configmap.yaml
+kubectl rollout restart -n cloudsql-autoscaler deployment/cloudsql-autoscaler
+```
+
+### 6. Monitor with Prometheus (Optional)
 
 If you have Prometheus Operator installed:
 
@@ -102,7 +113,7 @@ The deployment supports these configuration options via ConfigMap:
 
 - `profile`: Scaling profile (default, conservative, aggressive)
 - `interval`: Check interval (e.g., "30m", "1h")
-- `dry-run`: Whether to actually apply changes ("true"/"false")
+- `dry-run`: Only log recommendations, change nothing ("true"/"false", default "true")
 - `http-port`: HTTP server port (default: "8080")
 - `metrics`: Enable Prometheus metrics ("true"/"false")
 

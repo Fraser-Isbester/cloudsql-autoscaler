@@ -30,18 +30,14 @@ The viewer role is enough for a dry run. To let it make changes, grant `roles/cl
 
 ## Deploy
 
-:::caution
-The ConfigMap in the repository turns dry run **off**. The second `sed` below turns it on. Leave it
-on until you have read about
-[repeated changes](/labs/cloudsql-autoscaler/scaling/#repeated-changes).
-:::
+The ConfigMap in the repository runs the daemon in dry run: it logs what it would change and
+changes nothing.
 
 ```sh
 git clone https://github.com/fraser-isbester/cloudsql-autoscaler.git
 cd cloudsql-autoscaler/deploy/kubernetes
 
 sed -i.bak "s/@PROJECT_ID\./@$PROJECT_ID./" rbac.yaml
-sed -i.bak 's/dry-run: "false"/dry-run: "true"/' configmap.yaml
 
 for f in namespace rbac configmap deployment service; do
   kubectl apply -f "$f.yaml"
@@ -60,6 +56,18 @@ kubectl logs -n cloudsql-autoscaler deployment/cloudsql-autoscaler -f
 
 The first check starts right away.
 
+## Turn off dry run
+
+Read the recommendations in the logs first, and read about
+[repeated changes](/labs/cloudsql-autoscaler/scaling/#repeated-changes). When you want the daemon
+to make changes, grant `roles/cloudsql.editor` (see above), then set dry run off and restart the pod:
+
+```sh
+sed -i.bak 's/dry-run: "true"/dry-run: "false"/' configmap.yaml
+kubectl apply -f configmap.yaml
+kubectl rollout restart -n cloudsql-autoscaler deployment/cloudsql-autoscaler
+```
+
 ## Settings
 
 Edit `configmap.yaml`, apply it, and restart the pod to pick it up:
@@ -73,7 +81,7 @@ kubectl rollout restart -n cloudsql-autoscaler deployment/cloudsql-autoscaler
 | --- | --- | --- |
 | `profile` | `default` | `--profile` |
 | `interval` | `30m` | `--interval` |
-| `dry-run` | `false` | `--dry-run` |
+| `dry-run` | `true` | `--dry-run` |
 | `http-port` | `8080` | `--http-port` |
 | `metrics` | `true` | `--metrics` |
 
