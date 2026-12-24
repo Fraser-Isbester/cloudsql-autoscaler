@@ -7,7 +7,7 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
-    paths: [.github/workflows/release.yaml, .goreleaser.yaml, Dockerfile, go.mod, cmd/**]
+    paths: [.github/workflows/release.yaml, .goreleaser.yaml, Dockerfile, .dockerignore, Makefile, go.mod, go.sum, "**.go"]
 
 permissions:
   contents: read

@@ -26,7 +26,7 @@ on it.
 Images for `linux/amd64` are on the GitHub Container Registry:
 
 ```sh
-docker run --rm --platform linux/amd64 -p 8080:8080 --user "$(id -u)" \
+docker run --rm --platform linux/amd64 -p 127.0.0.1:8080:8080 --user "$(id -u)" \
   -v "$HOME/.config/gcloud/application_default_credentials.json:/adc.json:ro" \
   -e GOOGLE_APPLICATION_CREDENTIALS=/adc.json \
   ghcr.io/fraser-isbester/cloudsql-autoscaler:latest \
@@ -34,7 +34,7 @@ docker run --rm --platform linux/amd64 -p 8080:8080 --user "$(id -u)" \
 ```
 
 `--user` lets the process read your credentials file; without it, it runs as user 65532. To stay
-on one build, use a tag that names a commit, such as `main-4bf1ea0-20261211`.
+on one build, use the digest that `docker pull` prints: `cloudsql-autoscaler@sha256:…`.
 
 On Google Cloud, attach a service account instead of mounting a file. For a cluster, see
 [Kubernetes](/labs/cloudsql-autoscaler/kubernetes/).
@@ -51,7 +51,9 @@ On port 8080, or the one set with `--http-port`:
 | `/metrics` | Prometheus metrics, unless `--metrics=false` |
 
 None of them checks that Google Cloud can be reached. To notice failing checks, alert on
-`cloudsql_autoscaler_errors_total`. There is no authentication, so do not expose the port.
+`cloudsql_autoscaler_errors_total`, and on `cloudsql_autoscaler_instances_analyzed` falling below
+`cloudsql_autoscaler_instances_total`. An instance that cannot be read is only logged and left out, so
+it does not count as an error. There is no authentication, so do not expose the port.
 
 ## Metrics
 

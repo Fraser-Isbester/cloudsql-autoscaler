@@ -60,6 +60,7 @@ cloudsql-autoscaler --project my-project --instance orders --dry-run=false
 It resizes one instance at a time and waits for each to finish. A change that would cause
 [downtime](/labs/cloudsql-autoscaler/downtime/) is refused unless you also pass `--force`.
 
-Each run moves an instance by one size at most. Wait for the lookback period, three days by
+Each run moves an instance by one size, so name each instance only once: with `--force`, one that is
+named twice can move twice. Wait for the lookback period, three days by
 default, before you apply again to the same instance:
 [the numbers from before the change still count](/labs/cloudsql-autoscaler/scaling/#repeated-changes).
