@@ -35,7 +35,9 @@ groups:
 
       - alert: CloudSQLAutoscalerNotChecking
         expr: |
-          increase(cloudsql_autoscaler_cycles_total[2h]) == 0
+          (increase(cloudsql_autoscaler_cycles_total[2h]) == 0
+            and cloudsql_autoscaler_cycles_total
+            and cloudsql_autoscaler_cycles_total offset 2h)
           or absent(cloudsql_autoscaler_cycles_total)
         for: 10m
         labels:
@@ -68,9 +70,10 @@ groups:
 when the project could not be read, `scaling_failed` when a change was refused or failed, `panic`
 for a bug.
 
-**NotChecking.** No check has finished in two hours, or the metrics are gone. The counter goes up
-after every check, failed ones too, so this means the process is stuck or not being scraped. Keep
-the window at a few times `--interval`.
+**NotChecking.** A daemon that has reported for at least two hours finished no check in that time,
+or no daemon reports at all. The counter goes up after every check, failed ones too, so this means
+the process is stuck or not being scraped. A daemon is not judged until it is two hours old, so a
+new pod does not set this off. Keep the window at a few times `--interval`.
 
 **InstancesUnread.** Some instances were listed but not analyzed. One that cannot be read is only
 logged, so no error is counted for it. An instance on an
@@ -91,4 +94,7 @@ With `--dry-run=false` the same number is how many instances the last check set 
 - The three `instances_` gauges are set only when a check reads the project. After a failed check
   they keep their last values, and they are 0 until the first check finishes.
 - Counters restart at 0 when the process restarts.
+- `absent()` is true only when no daemon reports at all. If one Prometheus scrapes several
+  daemons, repeat that clause for each, with a label that tells them apart, such as
+  `absent(cloudsql_autoscaler_cycles_total{namespace="team-a"})`.
 - No metric says whether the daemon is in dry run. `/status` does.
