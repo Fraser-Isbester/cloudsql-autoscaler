@@ -6,7 +6,7 @@ description: Run the daemon on GKE with Workload Identity.
 The repository has manifests for one replica of the daemon on a
 [GKE](https://docs.cloud.google.com/kubernetes-engine/docs) cluster with
 [Workload Identity](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-identity).
-The image is built for amd64 nodes.
+The image runs on amd64 and arm64 nodes.
 
 ## Service account
 

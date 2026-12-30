@@ -23,10 +23,10 @@ on it.
 
 ## Container image
 
-Images for `linux/amd64` are on the GitHub Container Registry:
+Images for `linux/amd64` and `linux/arm64` are on the GitHub Container Registry:
 
 ```sh
-docker run --rm --platform linux/amd64 -p 127.0.0.1:8080:8080 --user "$(id -u)" \
+docker run --rm -p 127.0.0.1:8080:8080 --user "$(id -u)" \
   -v "$HOME/.config/gcloud/application_default_credentials.json:/adc.json:ro" \
   -e GOOGLE_APPLICATION_CREDENTIALS=/adc.json \
   ghcr.io/fraser-isbester/cloudsql-autoscaler:latest \
