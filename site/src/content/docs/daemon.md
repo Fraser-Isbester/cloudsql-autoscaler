@@ -54,6 +54,7 @@ None of them checks that Google Cloud can be reached. To notice failing checks, 
 `cloudsql_autoscaler_errors_total`, and on `cloudsql_autoscaler_instances_analyzed` falling below
 `cloudsql_autoscaler_instances_total`. An instance that cannot be read is only logged and left out, so
 it does not count as an error. There is no authentication, so do not expose the port.
+[Alerts](/labs/cloudsql-autoscaler/alerts/) has Prometheus rules for these.
 
 ## Metrics
 

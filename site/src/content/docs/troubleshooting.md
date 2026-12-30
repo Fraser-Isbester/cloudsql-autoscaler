@@ -40,6 +40,7 @@ either one is listed as `ERROR` with the warning `Analysis failed`.
 ## An instance stays although it looks idle
 
 Read the `reason` in `--output json`. The table shows `OK` in each of these cases:
+
 - `Insufficient metrics data for analysis`: fewer than ten CPU samples in the lookback period.
 - `Insufficient memory metrics data to scale down`: CPU is low but there are fewer than ten memory
   samples. Missing data is not treated as idle.
@@ -80,7 +81,8 @@ daemon in dry run and apply changes with single runs. See
 ## The daemon logs `Autoscaling cycle failed`
 
 One check could not read the project. The daemon keeps running and tries again at the next
-interval. The cause follows the message. To notice it, alert on `cloudsql_autoscaler_errors_total`.
+interval. The cause follows the message. To notice it, alert on `cloudsql_autoscaler_errors_total`,
+as in [Alerts](/labs/cloudsql-autoscaler/alerts/).
 
 ## Exit code 1
 

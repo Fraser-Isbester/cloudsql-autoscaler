@@ -74,8 +74,8 @@ the window at a few times `--interval`.
 
 **InstancesUnread.** Some instances were listed but not analyzed. One that cannot be read is only
 logged, so no error is counted for it. An instance on an
-[unsupported machine type](/labs/cloudsql-autoscaler/machine-types/) also counts here, and keeps
-this rule firing until you exclude it or drop the rule.
+[unsupported machine type](/labs/cloudsql-autoscaler/machine-types/) also counts here and keeps
+this rule firing, so leave the rule out if you have one.
 
 **ChangeFailed.** A change to the instance in the `instance` label was refused or failed. A change
 refused for [downtime](/labs/cloudsql-autoscaler/downtime/) counts as failed. Each one is also

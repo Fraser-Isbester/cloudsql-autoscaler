@@ -34,6 +34,7 @@ The account needs these roles on the project:
 | `roles/cloudsql.editor` | making changes, instead of the viewer role |
 
 The project also needs the Cloud SQL Admin and Cloud Monitoring APIs turned on.
+[Permissions](/labs/cloudsql-autoscaler/permissions/) lists the exact permissions, for a narrower role.
 
 ## Dry run
 
