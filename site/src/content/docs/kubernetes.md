@@ -56,6 +56,22 @@ kubectl logs -n cloudsql-autoscaler deployment/cloudsql-autoscaler -f
 
 The first check starts right away.
 
+## Status
+
+To confirm the project, the interval and whether it is a dry run, ask the daemon:
+
+```sh
+kubectl port-forward -n cloudsql-autoscaler deployment/cloudsql-autoscaler 8080
+```
+
+Then, in another terminal:
+
+```sh
+curl localhost:8080/status
+```
+
+The other [endpoints](/labs/cloudsql-autoscaler/daemon/#endpoints) answer on the same port.
+
 ## Turn off dry run
 
 Read the recommendations in the logs first, and read about
