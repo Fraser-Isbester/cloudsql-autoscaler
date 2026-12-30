@@ -80,8 +80,8 @@ daemon in dry run and apply changes with single runs. See
 
 ## The daemon logs `Autoscaling cycle failed`
 
-One check could not read the project. The daemon keeps running and tries again at the next
-interval. The cause follows the message. To notice it, alert on `cloudsql_autoscaler_errors_total`,
+One check could not read the project, or a change it tried was refused or failed. The daemon keeps
+running and tries again at the next interval. The cause follows the message. To notice it, alert on `cloudsql_autoscaler_errors_total`,
 as in [Alerts](/labs/cloudsql-autoscaler/alerts/).
 
 ## Exit code 1
