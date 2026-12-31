@@ -6,7 +6,7 @@ description: Run the daemon on GKE with Workload Identity.
 The repository has manifests for one replica of the daemon on a
 [GKE](https://docs.cloud.google.com/kubernetes-engine/docs) cluster with
 [Workload Identity](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-identity).
-The image is built for amd64 nodes.
+The image runs on amd64 and arm64 nodes.
 
 ## Service account
 
@@ -55,6 +55,22 @@ kubectl logs -n cloudsql-autoscaler deployment/cloudsql-autoscaler -f
 ```
 
 The first check starts right away.
+
+## Status
+
+To confirm the project, the interval and whether it is a dry run, ask the daemon:
+
+```sh
+kubectl port-forward -n cloudsql-autoscaler deployment/cloudsql-autoscaler 8080
+```
+
+Then, in another terminal:
+
+```sh
+curl localhost:8080/status
+```
+
+The other [endpoints](/labs/cloudsql-autoscaler/daemon/#endpoints) answer on the same port.
 
 ## Turn off dry run
 
